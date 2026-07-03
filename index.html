@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMS-01 | الدليل التشغيلي لإدارة وتشغيل المقاهي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c140f;
+    --espresso:#3d2b1f;
+    --espresso-2:#4d3927;
+    --kraft:#e4d9c4;
+    --paper:#faf6ee;
+    --brass:#a9722e;
+    --brass-light:#c9924f;
+    --stamp:#52633d;
+    --line: rgba(28,20,15,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--kraft);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-weight:400;
+    line-height:1.9;
+  }
+  .disp{font-family:'Markazi Text', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.03em;}
+
+  /* ============ Spine navigation (RTL binder tabs) ============ */
+  .spine{
+    position:fixed; top:0; right:0; height:100vh; width:64px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; z-index:50;
+  }
+  .spine a{
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    background:var(--espresso);
+    color:var(--kraft);
+    text-decoration:none;
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size:12.5px;
+    padding:11px 7px;
+    border-radius:6px 0 0 6px;
+    opacity:0.55;
+    transition:opacity .25s, transform .25s, background .25s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .spine a .n{font-family:'IBM Plex Mono',monospace; font-size:10px; opacity:0.8; writing-mode:horizontal-tb;}
+  .spine a:hover, .spine a.active{
+    opacity:1; transform:translateX(-6px);
+    background:var(--brass);
+  }
+  @media (max-width:860px){ .spine{display:none;} }
+
+  /* ============ Cover / hero ============ */
+  .cover{
+    background:
+      radial-gradient(ellipse at 30% 0%, rgba(169,114,46,0.25), transparent 55%),
+      linear-gradient(180deg, var(--espresso) 0%, var(--ink) 100%);
+    color:var(--kraft);
+    padding:70px 24px 90px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--brass);
+  }
+  .cover::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(250,246,238,0.025) 0px, rgba(250,246,238,0.025) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+  .doc-frame{
+    max-width:760px; margin:0 auto; position:relative; z-index:1;
+    border:1px solid rgba(228,217,196,0.35);
+    padding:38px 34px;
+  }
+  .doc-frame::before, .doc-frame::after{
+    content:""; position:absolute; width:16px; height:16px;
+    border:1px solid var(--brass-light);
+  }
+  .doc-code-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:0.12em; color:var(--brass-light);
+    border-bottom:1px solid rgba(228,217,196,0.25);
+    padding-bottom:16px; margin-bottom:26px;
+  }
+  .eng{font-family:'IBM Plex Sans Arabic'; direction:ltr; unicode-bidi:isolate; opacity:0.75; font-size:11px;}
+  .cover h1{
+    font-family:'Markazi Text', serif; font-weight:700;
+    font-size:clamp(34px,5vw,54px); line-height:1.25;
+    margin-bottom:8px;
+  }
+  .cover .fr-sub{
+    font-size:16px; opacity:0.7; margin-bottom:26px; font-style:italic;
+  }
+  .cover .rights{
+    font-size:14.5px; opacity:0.85; max-width:560px; line-height:2.05;
+    border-right:2px solid var(--brass); padding-right:16px;
+  }
+  .stamp{
+    position:absolute; left:34px; bottom:-18px;
+    width:104px; height:104px; border-radius:50%;
+    border:2.5px solid var(--stamp);
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-14deg);
+    background:rgba(82,99,61,0.08);
+    color:var(--stamp);
+    text-align:center; font-family:'IBM Plex Mono',monospace;
+    font-size:11px; font-weight:600; letter-spacing:0.08em;
+    line-height:1.4;
+  }
+  .meta-row{
+    display:flex; gap:28px; flex-wrap:wrap; margin-top:30px;
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--brass-light);
+  }
+  .meta-row div span{display:block; color:var(--kraft); font-family:'IBM Plex Sans Arabic'; font-size:14px; margin-top:3px;}
+
+  /* ============ Table of contents ============ */
+  .toc-wrap{max-width:760px; margin:-40px auto 0; padding:0 24px 60px; position:relative; z-index:2;}
+  .toc{
+    background:var(--paper);
+    border:1px solid var(--line);
+    box-shadow:0 18px 40px -20px rgba(28,20,15,0.35);
+    padding:8px;
+  }
+  .toc-title{
+    font-family:'Markazi Text',serif; font-size:22px; font-weight:600;
+    padding:16px 20px 10px; color:var(--espresso);
+  }
+  .toc ol{list-style:none;}
+  .toc li a{
+    display:flex; align-items:baseline; gap:14px;
+    text-decoration:none; color:var(--ink);
+    padding:12px 18px; border-top:1px dashed var(--line);
+    font-size:15px; transition:background .2s, padding-right .2s;
+  }
+  .toc li a:hover{ background:rgba(169,114,46,0.08); padding-right:24px;}
+  .toc li a .num{font-family:'IBM Plex Mono',monospace; color:var(--brass); font-size:13px; min-width:22px;}
+
+  /* ============ Chapter sections ============ */
+  .chapter{max-width:760px; margin:0 auto; padding:8px 24px 10px;}
+  .chapter-tab{
+    display:flex; align-items:center; gap:16px;
+    background:var(--espresso); color:var(--kraft);
+    padding:16px 26px; margin-top:36px;
+    position:relative;
+  }
+  .chapter-tab .big-num{
+    font-family:'Markazi Text',serif; font-size:44px; font-weight:700;
+    color:var(--brass-light); line-height:1;
+  }
+  .chapter-tab .titles{flex:1;}
+  .chapter-tab h2{font-family:'Markazi Text',serif; font-size:25px; font-weight:600;}
+  .chapter-tab .fr{font-size:12.5px; opacity:0.65; font-family:'IBM Plex Mono',monospace;}
+
+  .chapter-body{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-top:none;
+    padding:30px 30px 8px;
+  }
+  .goal-line{
+    font-size:14.5px; color:var(--espresso-2);
+    background:rgba(169,114,46,0.09);
+    border-right:3px solid var(--brass);
+    padding:12px 16px; margin-bottom:22px;
+  }
+  .goal-line b{color:var(--brass);}
+  .sub{margin-bottom:26px;}
+  .sub h3{
+    font-family:'Markazi Text',serif; font-weight:600; font-size:19px;
+    color:var(--espresso); margin-bottom:6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .sub h3::before{content:"—"; color:var(--brass);}
+  .sub p{font-size:15px; color:#332419; margin-bottom:10px;}
+  .grid-list{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 18px;
+    list-style:none; margin:10px 0 4px;
+  }
+  @media (max-width:560px){ .grid-list{grid-template-columns:1fr;} }
+  .grid-list li{
+    font-size:14.5px; padding:8px 0 8px 6px;
+    border-bottom:1px solid var(--line);
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  .grid-list li::before{content:"›"; color:var(--brass); font-weight:700; margin-top:-1px;}
+  .note{
+    font-size:13.5px; color:var(--espresso-2); background:rgba(82,99,61,0.08);
+    border:1px dashed var(--stamp); padding:10px 14px; margin:14px 0 22px;
+  }
+  .note b{color:var(--stamp);}
+  .role-card{
+    border:1px solid var(--line); padding:16px 18px; margin-bottom:16px; background:#fff;
+  }
+  .role-card h4{
+    font-family:'Markazi Text',serif; font-size:19px; color:var(--brass); margin-bottom:2px;
+  }
+  .role-card .fr{font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:0.55; margin-bottom:10px;}
+  .role-card p{font-size:14px; margin-bottom:8px; color:#332419;}
+
+  .page-foot{
+    display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px; color:var(--brass); opacity:0.7; padding:12px 4px 26px;
+    border-top:1px solid var(--line);
+  }
+
+  /* ============ Closing ============ */
+  .closing{
+    max-width:760px; margin:40px auto 0; padding:44px 30px 60px;
+    background:var(--espresso); color:var(--kraft);
+  }
+  .closing h2{font-family:'Markazi Text',serif; font-size:26px; margin-bottom:14px;}
+  .closing p{font-size:15px; line-height:2; opacity:0.9; margin-bottom:14px;}
+  .end-mark{
+    text-align:center; margin-top:28px; font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:0.15em; opacity:0.7;
+  }
+  footer.site-foot{
+    text-align:center; padding:26px; font-size:12px; color:var(--espresso-2); opacity:0.6;
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+
+<nav class="spine" id="spine">
+  <a href="#ch1" data-i="1"><span class="n">01</span> الرؤية</a>
+  <a href="#ch2" data-i="2"><span class="n">02</span> الهيكل</a>
+  <a href="#ch3" data-i="3"><span class="n">03</span> التشغيل</a>
+  <a href="#ch4" data-i="4"><span class="n">04</span> الجودة</a>
+  <a href="#ch5" data-i="5"><span class="n">05</span> السلامة</a>
+  <a href="#ch6" data-i="6"><span class="n">06</span> المخزون</a>
+  <a href="#ch7" data-i="7"><span class="n">07</span> التسويق</a>
+  <a href="#ch8" data-i="8"><span class="n">08</span> المراجعة</a>
+  <a href="#ch9" data-i="9"><span class="n">09</span> الخاتمة</a>
+</nav>
+
+<header class="cover">
+  <div class="doc-frame">
+    <div class="doc-code-row">
+      <span>CMS-01 · REV.01</span>
+      <span class="eng">Coffee Management System</span>
+    </div>
+    <h1>الدليل التشغيلي<br>لإدارة وتشغيل المقاهي</h1>
+    <div class="fr-sub">Manuel d'Exploitation et de Gestion des Cafés</div>
+    <p class="rights">يُعد هذا الدليل مرجعًا عمليًا لإدارة وتشغيل المقاهي، ويهدف إلى توحيد إجراءات العمل، وتحسين جودة الخدمة، وتنظيم مهام فريق العمل — قابل للتطبيق في مختلف أنواع المقاهي، ومرن التطوير بحسب حجم المشروع وطبيعة نشاطه.</p>
+    <div class="meta-row">
+      <div>الإصدار<span>الأول · 1.0</span></div>
+      <div>عدد الفصول<span>تسعة فصول</span></div>
+      <div>عدد الصفحات<span>دليل كامل</span></div>
+    </div>
+  </div>
+  <div class="stamp">معتمد<br>للتطبيق<br>CMS-01</div>
+</header>
+
+<section class="toc-wrap">
+  <div class="toc">
+    <div class="toc-title">الفهرس</div>
+    <ol>
+      <li><a href="#ch1"><span class="num">01</span> الرؤية والرسالة والقيم</a></li>
+      <li><a href="#ch2"><span class="num">02</span> الهيكل التنظيمي والمسؤوليات</a></li>
+      <li><a href="#ch3"><span class="num">03</span> إجراءات التشغيل اليومية</a></li>
+      <li><a href="#ch4"><span class="num">04</span> معايير الجودة والخدمة</a></li>
+      <li><a href="#ch5"><span class="num">05</span> النظافة والسلامة</a></li>
+      <li><a href="#ch6"><span class="num">06</span> إدارة المعدات والمخزون</a></li>
+      <li><a href="#ch7"><span class="num">07</span> إدارة صفحة المقهى والتسويق</a></li>
+      <li><a href="#ch8"><span class="num">08</span> المراجعة الأسبوعية</a></li>
+      <li><a href="#ch9"><span class="num">09</span> الخاتمة</a></li>
+    </ol>
+  </div>
+</section>
+
+<main class="chapter">
+
+  <article id="ch1">
+    <div class="chapter-tab">
+      <span class="big-num">01</span>
+      <div class="titles"><h2>الرؤية والرسالة والقيم</h2><div class="fr">Vision, Mission et Valeurs</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> تحديد المبادئ الأساسية التي يقوم عليها نظام إدارة وتشغيل المقهى، والتي يجب أن يلتزم بها جميع أفراد فريق العمل.</div>
+      <div class="sub">
+        <h3>الرؤية</h3>
+        <p>أن يكون المقهى نموذجًا في جودة المشروبات، وحسن الخدمة، والتنظيم، بما يضمن رضا الزبائن واستمرار نجاح المشروع.</p>
+      </div>
+      <div class="sub">
+        <h3>الرسالة</h3>
+        <p>تقديم تجربة مميزة للزبائن من خلال جودة المنتجات، وسرعة الخدمة، والعمل الجماعي، والإدارة المنظمة.</p>
+      </div>
+      <div class="sub">
+        <h3>القيم الأساسية</h3>
+        <ul class="grid-list">
+          <li>الجودة</li><li>الاحترام</li><li>الأمانة</li><li>الانضباط</li>
+          <li>النظافة</li><li>المسؤولية</li><li>العمل الجماعي</li><li>التطوير المستمر</li>
+        </ul>
+      </div>
+      <div class="note"><b>ملاحظة:</b> هذه القيم ليست شعارات، بل يجب أن تنعكس في جميع القرارات والتصرفات اليومية داخل المقهى.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 01</span><span>الرؤية والرسالة والقيم</span></div>
+    </div>
+  </article>
+
+  <article id="ch2">
+    <div class="chapter-tab">
+      <span class="big-num">02</span>
+      <div class="titles"><h2>الهيكل التنظيمي والمسؤوليات</h2><div class="fr">Structure Organisationnelle et Responsabilités</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> تحديد مسؤوليات كل فرد داخل المقهى لتجنب تداخل المهام وضمان سير العمل بطريقة منظمة.</div>
+
+      <div class="role-card">
+        <h4>مدير المقهى</h4><div class="fr">Gérant</div>
+        <p>يتولى المدير الإشراف الكامل على المقهى، ويُعد المسؤول الأول عن جودة التشغيل وتحقيق أهداف المشروع.</p>
+        <ul class="grid-list">
+          <li>إدارة فريق العمل</li><li>توزيع المهام</li><li>متابعة الجودة</li><li>مراقبة النظافة</li>
+          <li>متابعة المخزون</li><li>متابعة المبيعات</li><li>حل المشكلات</li><li>التواصل مع صاحب المشروع</li>
+          <li>الإشراف على صفحة المقهى في فيسبوك</li>
+        </ul>
+      </div>
+
+      <div class="role-card">
+        <h4>الماشينيست</h4><div class="fr">Machiniste</div>
+        <p>مسؤول عن تحضير المشروبات والمحافظة على جودة الإنتاج ومعدات التحضير.</p>
+        <ul class="grid-list">
+          <li>تحضير جميع المشروبات</li><li>تشغيل آلة القهوة</li><li>ضبط مطحنة القهوة</li>
+          <li>مراقبة جودة المشروبات</li><li>تنظيف معدات التحضير</li><li>إصلاح الأعطال البسيطة</li>
+          <li>إبلاغ المدير عند وجود أي عطل</li>
+        </ul>
+      </div>
+
+      <div class="role-card">
+        <h4>السارفور</h4><div class="fr">Serveur</div>
+        <p>يمثل الواجهة المباشرة للمقهى، ويؤثر بشكل كبير في رضا الزبائن.</p>
+        <ul class="grid-list">
+          <li>استقبال الزبائن</li><li>أخذ الطلبات</li><li>تقديم الطلبات</li>
+          <li>تنظيف الطاولات والقاعة</li><li>متابعة احتياجات الزبائن</li><li>التعاون مع فريق العمل</li>
+        </ul>
+      </div>
+
+      <div class="note"><b>ملاحظة:</b> يتعاون جميع أفراد الفريق عند ضغط العمل، مع احترام المسؤوليات الأساسية لكل موظف.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 02</span><span>الهيكل التنظيمي والمسؤوليات</span></div>
+    </div>
+  </article>
+
+  <article id="ch3">
+    <div class="chapter-tab">
+      <span class="big-num">03</span>
+      <div class="titles"><h2>إجراءات التشغيل اليومية</h2><div class="fr">Procédures d'Exploitation Quotidiennes</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> توحيد خطوات العمل اليومية لضمان تشغيل المقهى بطريقة منظمة، وتقليل الأخطاء، وتحقيق سرعة وجودة في الخدمة.</div>
+
+      <div class="sub">
+        <h3>أولًا: فتح المقهى</h3>
+        <p>قبل استقبال الزبائن يجب التأكد من جاهزية المقهى بالكامل.</p>
+        <ul class="grid-list">
+          <li>فتح المقهى في الوقت المحدد</li><li>تشغيل المعدات</li><li>اختبار آلة القهوة</li>
+          <li>تجهيز المواد الأساسية</li><li>ترتيب القاعة</li><li>التأكد من نظافة المرافق</li>
+          <li>التأكد من جاهزية فريق العمل</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>ثانيًا: أثناء الدوام</h3>
+        <ul class="grid-list">
+          <li>استقبال الزبائن باحترافية</li><li>تنفيذ الطلبات بسرعة</li><li>المحافظة على جودة المشروبات</li>
+          <li>تنظيف مكان العمل باستمرار</li><li>متابعة المخزون</li><li>معالجة أي مشكلة فور حدوثها</li>
+          <li>التعاون بين أفراد الفريق</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>ثالثًا: إغلاق المقهى</h3>
+        <ul class="grid-list">
+          <li>تنظيف جميع المعدات</li><li>تنظيف القاعة</li><li>ترتيب المخزون</li>
+          <li>إيقاف الأجهزة</li><li>التخلص من النفايات</li><li>تجهيز المقهى لليوم التالي</li>
+        </ul>
+      </div>
+      <div class="note"><b>أفضل الممارسات:</b> الالتزام بنفس الإجراءات يوميًا يساعد على تقليل الأخطاء، ويحافظ على مستوى ثابت من الجودة.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 03</span><span>إجراءات التشغيل اليومية</span></div>
+    </div>
+  </article>
+
+  <article id="ch4">
+    <div class="chapter-tab">
+      <span class="big-num">04</span>
+      <div class="titles"><h2>معايير الجودة والخدمة</h2><div class="fr">Normes de Qualité et de Service</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> الحفاظ على جودة المشروبات والخدمة المقدمة للزبائن، بما يعكس احترافية المقهى ويعزز ثقة العملاء.</div>
+      <div class="sub">
+        <h3>جودة المشروبات</h3>
+        <ul class="grid-list">
+          <li>احترام الوصفات المعتمدة</li><li>استخدام مواد ذات جودة</li><li>المحافظة على ثبات الطعم</li>
+          <li>تقديم المشروب بالحرارة المناسبة</li><li>نظافة الأكواب</li><li>إعادة تحضير ما لا يطابق المعايير</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>خدمة الزبائن</h3>
+        <ul class="grid-list">
+          <li>الترحيب بالزبون</li><li>حسن الاستماع</li><li>سرعة تنفيذ الطلبات</li>
+          <li>احترام جميع الزبائن</li><li>معالجة الشكاوى بهدوء</li><li>شكر الزبون عند المغادرة</li>
+        </ul>
+      </div>
+      <div class="note"><b>أفضل الممارسات:</b> كل زبون يغادر راضيًا يمثل فرصة لعودته وللتوصية بالمقهى للآخرين.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 04</span><span>معايير الجودة والخدمة</span></div>
+    </div>
+  </article>
+
+  <article id="ch5">
+    <div class="chapter-tab">
+      <span class="big-num">05</span>
+      <div class="titles"><h2>النظافة والسلامة</h2><div class="fr">Hygiène et Sécurité</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> توفير بيئة عمل صحية وآمنة، والمحافظة على جودة المنتجات وصورة المقهى أمام الزبائن.</div>
+      <div class="sub">
+        <h3>النظافة</h3>
+        <ul class="grid-list">
+          <li>منطقة التحضير</li><li>الطاولات</li><li>الأرضية</li>
+          <li>دورات المياه</li><li>المعدات</li><li>التخلص من النفايات باستمرار</li>
+          <li>النظافة الشخصية</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>السلامة</h3>
+        <ul class="grid-list">
+          <li>الاستخدام الصحيح للمعدات</li><li>عدم تشغيل أجهزة بها أعطال</li>
+          <li>الإبلاغ عن أي خطر</li><li>ممرات خالية من العوائق</li>
+          <li>الحذر مع الماء الساخن والبخار</li>
+        </ul>
+      </div>
+      <div class="note"><b>أفضل الممارسات:</b> النظافة والسلامة مسؤولية الجميع، وتُحافظ عليها طوال ساعات العمل لا عند بدايته أو نهايته فقط.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 05</span><span>النظافة والسلامة</span></div>
+    </div>
+  </article>
+
+  <article id="ch6">
+    <div class="chapter-tab">
+      <span class="big-num">06</span>
+      <div class="titles"><h2>إدارة المعدات والمخزون</h2><div class="fr">Gestion des Équipements et du Stock</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> ضمان استمرارية العمل دون انقطاع، والمحافظة على جودة المشروبات، وتقليل تكاليف الأعطال والهدر.</div>
+      <div class="sub">
+        <h3>أولًا: إدارة المعدات</h3>
+        <ul class="grid-list">
+          <li>التشغيل وفق تعليمات المُصنّع</li><li>تنظيف آلة القهوة بعد كل فترة</li>
+          <li>تنظيف المطحنة يوميًا</li><li>تنظيف أدوات التحضير فور الاستخدام</li>
+          <li>عدم استخدام جهاز به عطل</li><li>الإبلاغ الفوري عن الأعطال</li>
+          <li>صيانة وقائية دورية</li>
+        </ul>
+        <div class="note"><b>أفضل الممارسات:</b> تُعالَج الأعطال الصغيرة فور ظهورها قبل أن تتحول إلى أعطال كبيرة.</div>
+      </div>
+      <div class="sub">
+        <h3>ثانيًا: إدارة المخزون</h3>
+        <ul class="grid-list">
+          <li>فحص المخزون بانتظام</li><li>ترتيب المواد في التخزين</li>
+          <li>تطبيق مبدأ الأقدم يُستخدم أولًا (FIFO)</li><li>متابعة تواريخ الصلاحية</li>
+          <li>تسجيل المواد القاربة على النفاد</li><li>الطلب قبل بلوغ الحد الأدنى</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>تقليل الهدر</h3>
+        <ul class="grid-list">
+          <li>تحضير الكميات المطلوبة فقط</li><li>حفظ المواد من التلف</li>
+          <li>استخدام أدوات القياس المخصصة</li><li>متابعة أسباب الهدر وتقليلها</li>
+        </ul>
+      </div>
+      <div class="page-foot"><span>CMS-01 · الفصل 06</span><span>إدارة المعدات والمخزون</span></div>
+    </div>
+  </article>
+
+  <article id="ch7">
+    <div class="chapter-tab">
+      <span class="big-num">07</span>
+      <div class="titles"><h2>إدارة صفحة المقهى والتسويق</h2><div class="fr">Gestion de la Page et Marketing</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> زيادة انتشار المقهى، وجذب زبائن جدد، والمحافظة على التواصل مع الزبائن الحاليين.</div>
+      <div class="sub">
+        <h3>إدارة صفحة فيسبوك</h3>
+        <ul class="grid-list">
+          <li>نشر صور احترافية للمشروبات</li><li>نشر العروض الجديدة</li>
+          <li>الإعلان عن المناسبات</li><li>الرد السريع على الرسائل</li>
+          <li>الرد المحترم على التعليقات</li><li>متابعة تقييمات الزبائن</li>
+        </ul>
+      </div>
+      <div class="note"><b>أفضل الممارسات:</b> يعتمد نجاح التسويق على الاستمرارية لا على كثرة المنشورات — إضاءة جيدة، هوية بصرية موحدة، وتفاعل دائم مع الجمهور.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 07</span><span>إدارة صفحة المقهى والتسويق</span></div>
+    </div>
+  </article>
+
+  <article id="ch8">
+    <div class="chapter-tab">
+      <span class="big-num">08</span>
+      <div class="titles"><h2>المراجعة الأسبوعية</h2><div class="fr">Revue Hebdomadaire</div></div>
+    </div>
+    <div class="chapter-body">
+      <div class="goal-line"><b>الهدف:</b> تقييم الأداء، واكتشاف نقاط القوة والضعف، ووضع إجراءات لتحسين العمل خلال الأسبوع التالي.</div>
+      <div class="sub">
+        <h3>عناصر المراجعة</h3>
+        <ul class="grid-list">
+          <li>جودة المشروبات</li><li>مستوى الخدمة</li><li>نظافة المقهى</li>
+          <li>حالة المعدات</li><li>حالة المخزون</li><li>أداء الموظفين</li>
+          <li>ملاحظات الزبائن</li><li>الالتزام بالإجراءات</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>خطة التحسين</h3>
+        <ul class="grid-list">
+          <li>أهم المشكلات</li><li>أسبابها</li><li>الحلول المقترحة</li>
+          <li>الشخص المسؤول عن التنفيذ</li><li>موعد المراجعة القادمة</li>
+        </ul>
+      </div>
+      <div class="note"><b>أفضل الممارسات:</b> المراجعة وسيلة للتطوير لا للّوم أو العقاب، ويشارك فيها فريق العمل بأفكاره وملاحظاته.</div>
+      <div class="page-foot"><span>CMS-01 · الفصل 08</span><span>المراجعة الأسبوعية</span></div>
+    </div>
+  </article>
+
+</main>
+
+<section class="closing" id="ch9">
+  <h2>الخاتمة</h2>
+  <div class="fr" style="font-family:'IBM Plex Mono',monospace; font-size:12px; opacity:0.6; margin-bottom:16px;">Conclusion</div>
+  <p>إن نجاح أي مقهى لا يعتمد على جودة المشروبات فقط، بل يعتمد على وجود نظام عمل واضح يلتزم به جميع أفراد الفريق. ويقدّم هذا الدليل إطارًا عمليًا يساعد على تنظيم التشغيل، وتحسين جودة الخدمة، والمحافظة على النظافة، وإدارة المعدات والمخزون، وتعزيز التواصل مع الزبائن.</p>
+  <p>يبقى هذا الدليل وثيقة مرنة يمكن تطويرها وتحديثها بما يتناسب مع احتياجات المقهى وتطور أساليب الإدارة، مع الحفاظ على هدفه الأساسي: بناء بيئة عمل احترافية تحقق رضا الزبائن، وترفع كفاءة الفريق، وتساهم في استدامة نجاح المشروع.</p>
+  <div class="end-mark">— انتهى الدليل · CMS-01 · End of Manual —</div>
+</section>
+
+<footer class="site-foot">Coffee Management System · CMS-01 · دليل تشغيلي معتمد للاستخدام المهني</footer>
+
+<script>
+  const links = document.querySelectorAll('.spine a');
+  const sections = [...links].map(l => document.querySelector(l.getAttribute('href')));
+  window.addEventListener('scroll', () => {
+    let idx = 0;
+    sections.forEach((s,i) => { if (s && s.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(l => l.classList.remove('active'));
+    if (links[idx]) links[idx].classList.add('active');
+  });
+</script>
+
+</body>
+</html>
